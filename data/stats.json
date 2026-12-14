@@ -1,0 +1,226 @@
+{
+  "config": {
+    "out_dir": "data",
+    "per_source": 5000,
+    "sources": [
+      "popqa",
+      "nq_open",
+      "trivia_qa",
+      "gsm8k",
+      "dolly",
+      "smoltalk"
+    ],
+    "include_hotpot": false,
+    "seed": 0,
+    "val_frac": 0.1,
+    "test_frac": 0.1,
+    "tokenizer": "Kausp11/querylm-dclm-1.4b",
+    "max_tokens": 1536,
+    "length_unit": "tokens"
+  },
+  "drops": {
+    "popqa": {
+      "duplicate": 2
+    },
+    "nq_open": {},
+    "trivia_qa": {
+      "duplicate": 77,
+      "duplicate_of_popqa": 3
+    },
+    "gsm8k": {},
+    "dolly": {
+      "too_long": 48,
+      "duplicate": 15
+    },
+    "smoltalk": {
+      "too_long": 103,
+      "duplicate": 109,
+      "duplicate_of_popqa": 2
+    }
+  },
+  "splits": {
+    "train": {
+      "n": 24000,
+      "needs_search": 12000,
+      "by_source": {
+        "dolly": 4000,
+        "gsm8k": 4000,
+        "nq_open": 4000,
+        "popqa": 4000,
+        "smoltalk": 4000,
+        "trivia_qa": 4000
+      }
+    },
+    "val": {
+      "n": 3000,
+      "needs_search": 1500,
+      "by_source": {
+        "dolly": 500,
+        "gsm8k": 500,
+        "nq_open": 500,
+        "popqa": 500,
+        "smoltalk": 500,
+        "trivia_qa": 500
+      }
+    },
+    "test": {
+      "n": 3000,
+      "needs_search": 1500,
+      "by_source": {
+        "dolly": 500,
+        "gsm8k": 500,
+        "nq_open": 500,
+        "popqa": 500,
+        "smoltalk": 500,
+        "trivia_qa": 500
+      }
+    }
+  },
+  "sources": {
+    "popqa": {
+      "needs_search": true,
+      "n": 5000,
+      "prompt_len": {
+        "mean": 9.0,
+        "median": 9,
+        "p95": 14,
+        "max": 57
+      },
+      "answer_len": {
+        "mean": 3.7,
+        "median": 3,
+        "p95": 6,
+        "max": 22
+      },
+      "answers_per_row": {
+        "mean": 3.7,
+        "median": 2,
+        "p95": 10,
+        "max": 153
+      }
+    },
+    "nq_open": {
+      "needs_search": true,
+      "n": 5000,
+      "prompt_len": {
+        "mean": 10.7,
+        "median": 10,
+        "p95": 15,
+        "max": 31
+      },
+      "answer_len": {
+        "mean": 4.5,
+        "median": 4,
+        "p95": 10,
+        "max": 20
+      },
+      "answers_per_row": {
+        "mean": 1.2,
+        "median": 1,
+        "p95": 2,
+        "max": 12
+      }
+    },
+    "trivia_qa": {
+      "needs_search": true,
+      "n": 5000,
+      "prompt_len": {
+        "mean": 19.2,
+        "median": 17,
+        "p95": 38,
+        "max": 93
+      },
+      "answer_len": {
+        "mean": 3.6,
+        "median": 3,
+        "p95": 7,
+        "max": 16
+      },
+      "answers_per_row": {
+        "mean": 15.5,
+        "median": 10,
+        "p95": 47,
+        "max": 437
+      }
+    },
+    "gsm8k": {
+      "needs_search": false,
+      "n": 5000,
+      "prompt_len": {
+        "mean": 60.4,
+        "median": 56,
+        "p95": 101,
+        "max": 223
+      },
+      "answer_len": {
+        "mean": 2.3,
+        "median": 2,
+        "p95": 4,
+        "max": 9
+      },
+      "answers_per_row": {
+        "mean": 1,
+        "median": 1,
+        "p95": 1,
+        "max": 1
+      }
+    },
+    "dolly": {
+      "needs_search": false,
+      "n": 5000,
+      "prompt_len": {
+        "mean": 142.3,
+        "median": 58,
+        "p95": 531,
+        "max": 1433
+      },
+      "answer_len": {
+        "mean": 74.9,
+        "median": 39,
+        "p95": 255,
+        "max": 1506
+      },
+      "answers_per_row": {
+        "mean": 1,
+        "median": 1,
+        "p95": 1,
+        "max": 1
+      },
+      "breakdown": {
+        "classification": 1223,
+        "closed_qa": 961,
+        "brainstorming": 958,
+        "information_extraction": 826,
+        "summarization": 650,
+        "creative_writing": 382
+      }
+    },
+    "smoltalk": {
+      "needs_search": false,
+      "n": 5000,
+      "prompt_len": {
+        "mean": 175.6,
+        "median": 148,
+        "p95": 620,
+        "max": 1292
+      },
+      "answer_len": {
+        "mean": 87.2,
+        "median": 54,
+        "p95": 247,
+        "max": 340
+      },
+      "answers_per_row": {
+        "mean": 1,
+        "median": 1,
+        "p95": 1,
+        "max": 1
+      },
+      "breakdown": {
+        "smol-rewrite": 1738,
+        "smol-summarize": 1635,
+        "everyday-conversations": 1627
+      }
+    }
+  }
+}
