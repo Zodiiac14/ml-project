@@ -26,11 +26,12 @@ case ${1:-} in
   *) usage >&2; exit 2 ;;
 esac
 
-config=${QUERYLM_CONFIG:-$HOME/.config/querylm.conf}
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+config=${QUERYLM_CONFIG:-$PWD/.rcp/querylm.conf}
 username='^[a-z][a-z0-9-]{0,15}$'
 if [[ $action == init ]]; then
   [[ $# == 1 && $1 =~ $username ]] || fail "init needs your GASPAR username"
-  template="$(dirname "${BASH_SOURCE[0]}")/config.example"
+  template=rcp/config.example
   source "$template"
   if (( dry )); then
     echo "DRY read UID and GID via ssh $1@$JUMPHOST and create $config"
@@ -50,10 +51,15 @@ if [[ $action == init ]]; then
   echo "Created $config for release $version"
   exit
 fi
-[[ -f $config ]] || fail "use init GASPAR or copy rcp/config.example to $config and fill it in"
-# shellcheck source=config.example
-source "$config"
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+if (( dry )) && [[ ! -e $config ]]; then
+  echo "DRY using example identity and release for offline preview"
+  source rcp/config.example
+  GASPAR=example RCP_UID=12345 RCP_GID=12345 VERSION=offline-preview
+else
+  [[ -f $config ]] || fail "use init GASPAR or copy rcp/config.example to $config and fill it in"
+  # shellcheck source=config.example
+  source "$config"
+fi
 [[ $GASPAR =~ $username ]] || fail "invalid GASPAR"
 [[ $VERSION =~ ^[a-z0-9][a-z0-9-]{0,22}[a-z0-9]$ ]] || fail "set a unique VERSION (2-24 lowercase letters, digits or internal hyphens)"
 for field in PROJECT POOL PVC REMOTE_PARENT; do
@@ -63,7 +69,10 @@ for field in RCP_UID RCP_GID CPUS RANK ALPHA EPOCHS BATCH_TOKENS ACCUM SAVE_EVER
   [[ ${!field} =~ ^[1-9][0-9]*$ ]] || fail "expected a positive integer for $field"
 done
 [[ $GPUS == 1 ]] || fail "these are single-GPU jobs"
-[[ $SEED =~ ^[0-9]+$ && $REVISION =~ ^[a-f0-9]{40}$ ]] || fail "invalid SEED or REVISION"
+[[ $SEED =~ ^[0-9]+$ && $ESTIMATOR_SEED =~ ^[0-9]+$ ]] || fail "invalid seed"
+[[ $REVISION == 02b81e48f11cc84ab7f38829c700487aec621f79 ]] || fail "use the labeling revision"
+[[ $BUDGET =~ ^(0([.][0-9]+)?|1([.]0+)?)$ ]] || fail "invalid BUDGET, expected a fraction from 0 to 1"
+[[ $PENALTY =~ ^[0-9]+([.][0-9]+)?$ && $ABSTAIN =~ ^-?[0-9]+([.][0-9]+)?$ ]] || fail "invalid utility settings"
 [[ $MEMORY =~ ^[1-9][0-9]*[MG]i?$ ]] || fail "invalid MEMORY"
 [[ $JUMPHOST =~ ^[a-z0-9][a-z0-9.-]+$ && $IMAGE =~ ^[a-zA-Z0-9][a-zA-Z0-9./:_-]+$ ]] || fail "invalid JUMPHOST or IMAGE"
 [[ $RESULTS == /* ]] || fail "use an absolute local RESULTS directory"
@@ -71,7 +80,7 @@ done
 host="$GASPAR@$JUMPHOST"
 home="/home/$GASPAR"
 root="$home/$REMOTE_PARENT/$VERSION"
-settings=(REVISION RANK ALPHA EPOCHS BATCH_TOKENS ACCUM SAVE_EVERY SEED DECISION_WEIGHT ABLATION_WEIGHT)
+settings=(REVISION RANK ALPHA EPOCHS BATCH_TOKENS ACCUM SAVE_EVERY SEED DECISION_WEIGHT ABLATION_WEIGHT ESTIMATOR_SEED PENALTY BUDGET ABSTAIN)
 params=()
 for field in "${settings[@]}"; do params+=("$field=${!field}"); done
 # Bind submissions to the same resources and settings used in the smoke run.

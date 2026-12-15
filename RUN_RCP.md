@@ -9,14 +9,14 @@ Use your EPFL GASPAR username. Run `runai login` if your session has expired. Th
 ```bash
 read -rp 'EPFL GASPAR username > ' gaspar
 bash rcp/rcp.sh init "$gaspar"
-cat "${QUERYLM_CONFIG:-$HOME/.config/querylm.conf}"
+cat "${QUERYLM_CONFIG:-$PWD/.rcp/querylm.conf}"
 bash rcp/rcp.sh --dry-run deploy
 bash rcp/rcp.sh --dry-run batch
 ```
 
-If SSH is unavailable during setup, copy `rcp/config.example` to `~/.config/querylm.conf` and fill in GASPAR, RCP_UID, RCP_GID and a fresh VERSION manually. For offline checks without an account, run `bash tests/test_rcp.sh`. Dry runs require filled settings. They print the commands without contacting either service or reserving jobs.
+If SSH is unavailable during setup, create `.rcp/` and copy `rcp/config.example` to `.rcp/querylm.conf` and fill in GASPAR, RCP_UID, RCP_GID and a fresh VERSION manually. For offline checks without an account, run `bash tests/test_rcp.sh`. Dry runs print commands without contacting either service or reserving jobs. With no configuration they use a dummy identity. You can run `bash rcp/rcp.sh --dry-run deploy` before setup.
 
-Defaults target project `course-cs-433-bradic`, pool `a100-40g`, image `nvcr.io/nvidia/pytorch:25.05-py3` and a single GPU, four CPUs and 24G host memory **per job**. The configuration also sets training parameters, the model revision from the existing evaluations, storage and result paths. Check storage quota for the model cache, dependencies, hidden states and checkpoints.
+Defaults target project `course-cs-433-bradic`, pool `a100-40g`, image `nvcr.io/nvidia/pytorch:25.05-py3` and a single GPU, four CPUs and 24G host memory **per job**. The configuration also sets training parameters, the fixed model revision, storage and result paths. The estimator uses seed 17, penalty 0.05, budget 0.5 and abstention reward 0.15. LoRA uses seed 0. Check storage quota for the model cache, dependencies, hidden states and checkpoints.
 
 ## 2. Verify, deploy and run the smoke test
 
@@ -66,7 +66,7 @@ bash rcp/rcp.sh logs hidden
 bash rcp/rcp.sh collect
 ```
 
-Log streams can be interrupted with Ctrl-C. Each job appends to `outputs/MODE/job.log` and writes `DONE` only after every stage succeeds. Collection makes a fresh folder under `~/querylm-results` and prints its name. It skips binary weights, checkpoints, NumPy arrays and temporary files. The full files remain in your release on the PVC. Inspect `combined/eval_val.json`, `combined/eval_test.json`, `combined/paired.json` and `hidden/results/`. Results collected while a job is running may be incomplete.
+Log streams can be interrupted with Ctrl-C. Each job appends to `outputs/MODE/job.log` and writes `DONE` only after every stage succeeds. Collection makes a fresh folder under `.rcp/results` and prints its name. It skips binary weights, checkpoints, NumPy arrays and temporary files. The full files remain in your release on the PVC. Inspect `combined/eval_val.json`, `combined/eval_test.json`, `combined/paired.json` and `hidden/results/`. Results collected while a job is running may be incomplete.
 
 ## Recovery
 
@@ -82,5 +82,5 @@ bash rcp/rcp.sh logs combined 1
 For the smoke job use `bash rcp/rcp.sh recover smoke 1` and `bash rcp/rcp.sh logs smoke 1`. Recovery reuses the existing release and can start from scratch if no checkpoint was written. For a partially submitted batch check which jobs were accepted and submit only the missing mode. If any deployment settings change, create a new release and repeat the smoke test. To retain an old configuration, set a new path **before** repeating step 1 and use that path in every later shell.
 
 ```bash
-export QUERYLM_CONFIG="$HOME/.config/querylm-$(date -u +%Y%m%d-%H%M%S).conf"
+export QUERYLM_CONFIG="$PWD/.rcp/querylm-$(date -u +%Y%m%d-%H%M%S).conf"
 ```

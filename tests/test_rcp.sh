@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 for script in rcp/{config.example,rcp.sh,job.sh} tests/test_rcp.sh; do bash -n "$script"; done
 export sandbox
-sandbox=$(mktemp -d)
+sandbox=$(mktemp -d "$PWD/.rcp-check.XXXXXXXX")
 trap 'rm -rf -- "$sandbox"' EXIT
 export QUERYLM_CONFIG="$sandbox/config" TRACE="$sandbox/trace"
 mkdir -p "$sandbox"/{tools,rcp,retrieval,data,labels,lora_model,lora_dataset}
@@ -31,7 +31,7 @@ if [[ "$2" == 'id -u && id -g' ]]; then printf '12345\n9876\n'; exit; fi
 [[ "$2" == *'id -u'* ]] && exit 0
 # Run only the generated fixture filesystem checks in the temporary tree.
 cmd=${2//\/home\/localtest/$sandbox}
-[[ "$cmd" != *'/home/'* ]]
+[[ "$cmd" != *'/home/localtest/'* ]]
 bash -ec "$cmd"
 MOCK
 cat > tools/rsync <<'MOCK'
@@ -129,4 +129,7 @@ grep -q 'finetune_lora.py eval .*--eval-split test' "$TRACE"
 grep -q 'runai logs ql-localtest-offline1-hidden-r1' "$TRACE"
 ctl collect
 grep -q 'rsync .*--exclude=\*.pt .*outputs/' "$TRACE"
+grep -q -- '--seed 17 --penalty 0.05 --budget 0.5 --abstain 0.15' "$TRACE"
+echo 'BUDGET=1.1' >> config
+reject ctl --dry-run batch
 echo 'RCP offline checks passed'

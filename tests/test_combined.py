@@ -135,7 +135,7 @@ class Combined(unittest.TestCase):
                     ft.main(["train", "--label-source", "combined", *bad])
 
     def test_resume_matches_uninterrupted_and_evaluates(self):
-        with tempfile.TemporaryDirectory() as directory, patch.object(ft, "load_model", side_effect=lambda _: TinyLM()), \
+        with tempfile.TemporaryDirectory(dir=".") as directory, patch.object(ft, "load_model", side_effect=lambda _: TinyLM()), \
                 patch.object(ft, "_plot_curve"), contextlib.redirect_stdout(io.StringIO()):
             root = Path(directory)
             for folder in ("data", "labels"):

@@ -29,7 +29,8 @@ PY
 
 if [[ $mode == hidden ]]; then
   python -m retrieval.hidden --output "$out/hidden" --revision "$REVISION"
-  python -m retrieval.run --hidden "$out/hidden" --output "$out/results"
+  python -m retrieval.run --hidden "$out/hidden" --output "$out/results" \
+    --seed "$ESTIMATOR_SEED" --penalty "$PENALTY" --budget "$BUDGET" --abstain "$ABSTAIN"
 else
   weight=$DECISION_WEIGHT
   if [[ $mode == ablation ]]; then weight=$ABLATION_WEIGHT; fi

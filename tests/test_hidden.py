@@ -15,7 +15,7 @@ class HiddenTests(unittest.TestCase):
             self.assertEqual(layers, [23])
             return [({}, np.array([[len(q), 0]])) for q in batch]
         lm = SimpleNamespace(encode=list, features=features, n_layers=24)
-        with TemporaryDirectory() as folder:
+        with TemporaryDirectory(dir=".") as folder:
             out = Path(folder)
             extract(lm, s, out)
             extract(None, s, out)  # restart

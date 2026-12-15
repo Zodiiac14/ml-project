@@ -1,4 +1,4 @@
-# Trusted local Bash configuration. Copy to ~/.config/querylm.conf, fill in
+# Trusted local Bash configuration. Copy to .rcp/querylm.conf, fill in
 # the first four fields using RUN_RCP.md. Never put secrets in this file.
 GASPAR=
 RCP_UID=
@@ -11,7 +11,7 @@ IMAGE=nvcr.io/nvidia/pytorch:25.05-py3
 POOL=a100-40g
 PVC=home
 REMOTE_PARENT=querylm-runs
-RESULTS="$HOME/querylm-results"
+RESULTS="$PWD/.rcp/results"
 GPUS=1
 CPUS=4
 MEMORY=24G
@@ -25,3 +25,9 @@ SAVE_EVERY=100
 SEED=0
 DECISION_WEIGHT=10
 ABLATION_WEIGHT=1
+
+# CPU estimator stage inside the hidden-state job
+ESTIMATOR_SEED=17
+PENALTY=0.05
+BUDGET=0.5
+ABSTAIN=0.15
