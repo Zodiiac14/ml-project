@@ -12,3 +12,4 @@ Run commands at repository root with .venv/bin/python. Follow IMPLEMENT.md and k
 - Both BCE models trained locally, seed 17. Calibrated validation BCE 0.418295 logistic (epoch 23), 0.405801 MLP (epoch 38). Two value tests passed. Next budget matching and abstention.
 - Cost policy implements strict delta, validation cutoff, capped requests and matched quotas with paired bootstrap. Two tests passed. Next selective prediction and full study.
 - Ran full fixed-evidence CPU evaluation and inspected figures. All 11 current tests passed. MLP accuracy 21.75% at 75% search (lambda 0.05), 20.40% at 50% budget. Selective 35.14% at 52.65% coverage, 18.50% overall. Outputs under results/offline. Next implement hidden-state extraction and paired form checks, then integrate LoRA and deployment.
+- Hidden-state extraction is pinned to labeling revision and final block. Mock passed sorting, resume and ID/prompt mismatch checks. GPU run pending.
