@@ -36,3 +36,19 @@ class MultiStepTests(unittest.TestCase):
         ids = prompt_ids(lm, "Q?", [("q", "x"*2000)]*2)
         self.assertLessEqual(len(ids), 1024-16)
         self.assertEqual(ids.count(R_CLOSE), 2)
+
+    def test_pilot_grades_both_prefixes(self):
+        from retrieval.multistep import pilot
+        answers = iter([("unknown", -2.), ("guess", -1.), ("Paris", -.1)])
+        def draft(*args, **kwargs):
+            answer, score = next(answers)
+            return [dict(answer=answer, mean_logprob=score)]
+        lm = SimpleNamespace(encode=list, special={x:x for x in (Q_OPEN,Q_CLOSE,R_OPEN,R_CLOSE)},
+                             eos_id=0, generate=draft, answer_from=lambda g: g)
+        lookup = Mock(return_value=[[["France", "Paris is the capital of France."]]])
+        sample = dict(id="fixture", source="popqa", prompt="What is the capital of France?", answers=["Paris"])
+        result = pilot(lm, SimpleNamespace(fetch_many=lookup), [sample])
+        self.assertEqual(lookup.call_count, 2)
+        self.assertEqual(result["summary"]["single"]["accuracy"], 0.)
+        self.assertEqual(result["summary"]["multi"]["accuracy"], 1.)
+        self.assertEqual(result["summary"]["multi"]["operations"], 2)
