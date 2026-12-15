@@ -11,3 +11,7 @@ labels/shards/
 labels/retrieval_cache_*
 labels_pilot/
 logs/
+
+.venv/
+.rcp/
+*.npz

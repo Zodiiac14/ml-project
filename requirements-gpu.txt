@@ -1,0 +1,5 @@
+# torch comes from the NVIDIA image
+numpy==1.26.4
+matplotlib==3.9.4
+transformers==4.56.0
+requests>=2.31
