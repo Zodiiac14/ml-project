@@ -15,3 +15,4 @@ Run commands at repository root with .venv/bin/python. Follow IMPLEMENT.md and k
 - Hidden-state extraction is pinned to labeling revision and final block. Mock passed sorting, resume and ID/prompt mismatch checks. GPU run pending.
 - CPU text-only paired robustness ablation ran. Chat flipped 108/1500 factual, 19/500 GSM8K and 257/500 arithmetic decisions. GPU adapter comparison wired separately. Next merge and verify local workflows.
 - Integrated b3f63b8 and 55129aa. Passed 18 Python tests, syntax, mocked RCP orchestration, integrated dry runs and all GPU module help commands. Offline run repeated with no tracked differences. No external access to RCP. Next optional bounded search and final handover.
+- Optional G is local code only. Three mocked tests passed for bounded lookup, duplicate/failure stopping, abstention and prompt size. No live requests. All further checks use TMPDIR and MPLCONFIGDIR under .local-checks/ in this checkout.
