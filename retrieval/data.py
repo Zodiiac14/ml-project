@@ -17,10 +17,15 @@ FEATURES = ("entropy", "log_p_answer", "log_p_web", "top_margin", "log_words",
 def features(question, router):
     """Only the question and the decision-position distribution are in scope."""
     top = router["top5"]
-    words = question.split()
     return [
         router["entropy"], math.log(max(router["p_answer"], 1e-30)),
         math.log(max(router["p_web_query"], 1e-30)), top[0][1] - top[1][1],
+    ] + text_features(question)
+
+
+def text_features(question):
+    words = question.split()
+    return [
         math.log1p(len(words)), math.log1p(len(question)),
         sum(c.isdigit() for c in question), sum(c.isupper() for c in question),
         sum(c in ",;:()\"?!." for c in question),
