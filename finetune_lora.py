@@ -17,6 +17,8 @@ Which questions are "needs search" (--label-source):
   dataset   by dataset (collect_datasets.py): PopQA/NQ/TriviaQA -> search, GSM8K/Dolly/SmolTalk -> no search
   model     by QueryLM's own answers: label 1 -> search, 0 -> no search; unlabelled questions ("wrong both
             ways") are skipped (--unlabeled), and search examples are oversampled (--min-search-frac)
+  combined  teacher-force dataset routes for query/answer generation and supervise only the first token
+            with the model label. A missing label masks that decision but retains generation supervision.
 
 LoRA = small low-rank adapters added to every linear layer inside the transformer blocks; QueryLM's own weights
 stay frozen. It is implemented here directly (no peft), because QueryLM runs its own model code; the script
@@ -31,12 +33,14 @@ Usage (on a GPU, from the folder with label_with_model.py):
   python finetune_lora.py check --labels-dir labels_pilot
   python finetune_lora.py train --label-source dataset            # -> lora_dataset/
   python finetune_lora.py train --label-source model              # -> lora_model/
+  python finetune_lora.py train --label-source combined --eval-split val
   python finetune_lora.py eval  --adapter lora_dataset
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import random
@@ -231,22 +235,27 @@ def search_prompt(q: str, query: str, passage: str) -> str:
     return f"{question_prompt(q)}{Q_OPEN}{query}{Q_CLOSE} {R_OPEN}{passage}{R_CLOSE}\n{ANSWER_CUE}"
 
 
+CONTEXT, DECISION, QUERY, ANSWER = range(4)
+
+
 def encode_example(lm: QueryLM, question, answer, search, query, passage, max_answer_tokens):
-    """-> (token ids, per-token target flags, position of the decision token)."""
-    segs = [(lm.encode(question_prompt(question)), False)]
+    """Return the teacher-forced input, loss roles and decision position."""
+    segs = [(lm.encode(question_prompt(question)), CONTEXT)]
     dec_pos = len(segs[0][0])
     if search:
-        segs.append(([lm.special[Q_OPEN]] + lm.encode(clean_text(query)) + [lm.special[Q_CLOSE]], True))
+        segs.append(([lm.special[Q_OPEN]], DECISION))
+        segs.append((lm.encode(clean_text(query)) + [lm.special[Q_CLOSE]], QUERY))
         segs.append((lm.encode(" ") + [lm.special[R_OPEN]] + lm.encode(clean_text(passage)) + [lm.special[R_CLOSE]]
-                     + lm.encode("\n" + ANSWER_CUE), False))
+                     + lm.encode("\n" + ANSWER_CUE), CONTEXT))
     else:
-        segs.append((lm.encode(ANSWER_CUE), True))
+        cue = lm.encode(ANSWER_CUE)
+        segs.extend([(cue[:1], DECISION), (cue[1:], ANSWER)])
     ans = lm.encode(" " + answer)
     ans = ans[:max_answer_tokens] if len(ans) > max_answer_tokens else ans + [lm.eos_id]
-    segs.append((ans, True))
-    ids = [t for s, _ in segs for t in s]
-    target = [flag for s, flag in segs for _ in s]
-    return ids, target, dec_pos
+    segs.append((ans, ANSWER))
+    ids = [t for tokens, _ in segs for t in tokens]
+    roles = [role for tokens, role in segs for _ in tokens]
+    return ids, roles, dec_pos
 
 
 def load_joined(labels_dir, data_dir, split):
@@ -254,22 +263,24 @@ def load_joined(labels_dir, data_dir, split):
     for p in (lpath, dpath):
         if not p.exists():
             raise SystemExit(f"{p} not found")
-    data = {r["id"]: r for r in read_jsonl(dpath)}
-    out, missing = [], 0
+    rows = read_jsonl(dpath)
+    data = {r["id"]: r for r in rows}
+    if len(data) != len(rows):
+        raise ValueError(f"duplicate ids in {dpath}")
+    seen, out = set(), []
     for r in read_jsonl(lpath):
         d = data.get(r["id"])
-        if d is None:
-            missing += 1
-            continue
+        if (r["id"] in seen or d is None or r["source"] != d["source"]
+                or r["source_prior"] != d["needs_search"] or r["question"] != format_question(d)[:500]):
+            raise ValueError(f"duplicate or misaligned label {r['id']} in {lpath}")
+        seen.add(r["id"])
         out.append((r, d))
-    if missing:
-        print(f"[warn] {missing} labelled rows of {split} are not in {dpath}", file=sys.stderr)
     return out
 
 
 def decide_search(r, label_source, unlabeled):
     """True / False, or None to skip the question."""
-    if label_source == "dataset":
+    if label_source in ("dataset", "combined"):
         return bool(r["source_prior"])
     if r["label"] is None:
         return {"skip": None, "search": True, "no-search": False, "prior": bool(r["source_prior"])}[unlabeled]
@@ -278,6 +289,10 @@ def decide_search(r, label_source, unlabeled):
 
 def build_examples(lm, joined, args, split_name):
     examples, skipped = [], Counter()
+    combined = args.label_source == "combined"
+    augment = combined and split_name == "train" and args.chat_fraction > 0
+    if augment:
+        from form_test import chat
     for r, d in joined:
         search = decide_search(r, args.label_source, args.unlabeled)
         if search is None:
@@ -287,17 +302,29 @@ def build_examples(lm, joined, args, split_name):
         if search and not s.get("query"):
             skipped["no stored query"] += 1
             continue
-        ids, target, dec_pos = encode_example(
-            lm, format_question(d), gold_text(d), search, s.get("query", ""), s.get("passage", ""), args.max_answer_tokens
+        question = format_question(d)
+        if augment and grading_mode(d) != "long":
+            key = f"{args.seed}:{r['id']}"
+            if random.Random(key).random() < args.chat_fraction:
+                question = chat(question, key)
+        ids, roles, dec_pos = encode_example(
+            lm, question, gold_text(d), search, s.get("query", ""), s.get("passage", ""), args.max_answer_tokens
         )
+        decision = r["label"] if combined else int(search)
+        if decision not in (0, 1, None):
+            raise ValueError(f"invalid decision for {r['id']}")
+        if decision is None:
+            roles[dec_pos] = CONTEXT
         if len(ids) > args.max_len:
             skipped["too long"] += 1
             continue
-        examples.append({"id": r["id"], "source": r["source"], "search": search, "ids": ids, "target": target,
-                         "dec_pos": dec_pos})
+        examples.append({"id": r["id"], "source": r["source"], "search": search, "ids": ids, "roles": roles,
+                         "dec_pos": dec_pos, "decision": decision})
     n_search = sum(e["search"] for e in examples)
     print(f"[{split_name}] {len(examples)} examples ({n_search} search, {len(examples) - n_search} no search)"
           + (f", skipped {dict(skipped)}" if skipped else ""), flush=True)
+    if combined:
+        print(f"[{split_name}] model decisions (None masked) {dict(Counter(e['decision'] for e in examples))}")
     return examples
 
 
@@ -316,29 +343,34 @@ def oversample(examples, min_frac):
 # --------------------------------------------------------------------------------------
 
 
-def collate(lm, batch, decision_weight=1.0):
-    """Left-padded ids, attention mask, target mask, and per-token loss weights (the decision token gets
-    `decision_weight`, the other target tokens 1)."""
+def collate(lm, batch):
+    """The decision target can differ from the teacher-forced token in the input.
+
+    In a causal model the decision is predicted from the question alone. Later
+    predictions can still condition on the dataset route, including its evidence.
+    """
     ids, mask = lm.pad_left([e["ids"] for e in batch])
-    T = ids.shape[1]
-    tmask = torch.zeros_like(ids, dtype=torch.bool)
-    weights = torch.zeros(ids.shape, dtype=torch.float32, device=ids.device)
+    targets, roles = ids.clone(), torch.zeros_like(ids)
     for i, e in enumerate(batch):
-        off = T - len(e["ids"])
-        tmask[i, off:] = torch.tensor(e["target"], dtype=torch.bool)
-        weights[i, off:] = tmask[i, off:].float()
-        weights[i, off + e["dec_pos"]] = decision_weight
-    return ids, mask, tmask, weights
+        off = ids.shape[1] - len(e["ids"])
+        roles[i, off:] = torch.as_tensor(e["roles"])
+        if e["decision"] is not None:
+            targets[i, off + e["dec_pos"]] = lm.special[Q_OPEN] if e["decision"] else lm.answer_first_id
+    return ids, mask, targets, roles
 
 
-def batch_loss(lm, batch, decision_weight=1.0):
-    """Weighted sum of the cross-entropy over the target tokens, and the sum of the weights."""
-    ids, mask, tmask, weights = collate(lm, batch, decision_weight)
-    logits = lm.forward(ids, mask).logits
-    sel = tmask[:, 1:]
-    ce = F.cross_entropy(logits[:, :-1][sel].float(), ids[:, 1:][sel], reduction="none")
-    w = weights[:, 1:][sel]
-    return (ce * w).sum(), float(w.sum())
+def token_losses(logits, targets, roles):
+    selected = roles[:, 1:] != CONTEXT
+    ce = F.cross_entropy(logits[:, :-1][selected].float(), targets[:, 1:][selected], reduction="none")
+    return ce, roles[:, 1:][selected]
+
+
+def batch_loss(lm, batch, decision_weight=1.0, query_weight=1.0, answer_weight=1.0):
+    """Weighted sum of the three token losses, normalized by total weight in the caller."""
+    ids, mask, targets, roles = collate(lm, batch)
+    ce, groups = token_losses(lm.forward(ids, mask).logits, targets, roles)
+    weights = ce.new_tensor([0., decision_weight, query_weight, answer_weight])[groups]
+    return (ce * weights).sum(), float(weights.sum())
 
 
 def epoch_batches(examples, epoch, seed, budget, max_bs):
@@ -377,27 +409,32 @@ def auroc(scores, labels):
 @torch.inference_mode()
 def val_metrics(lm, examples, budget, max_bs):
     """Loss on the targets, and how well the decision token is predicted."""
-    tot_loss, tot_tok, q, y = 0.0, 0, [], []
+    losses = torch.zeros(4, dtype=torch.float64, device=lm.device)
+    counts = torch.zeros_like(losses)
+    q, y = [], []
     wq, ans = lm.special[Q_OPEN], lm.answer_first_id
     for b in make_batches([len(e["ids"]) for e in examples], budget, max_bs):
         batch = [examples[i] for i in b]
-        ids, mask, tmask, _ = collate(lm, batch)
+        ids, mask, targets, roles = collate(lm, batch)
         logits = lm.forward(ids, mask).logits
-        sel = tmask[:, 1:]
-        tot_loss += F.cross_entropy(logits[:, :-1][sel].float(), ids[:, 1:][sel], reduction="sum").item()
-        tot_tok += int(sel.sum())
-        T = ids.shape[1]
-        for i, e in enumerate(batch):
-            p = torch.softmax(logits[i, T - len(e["ids"]) + e["dec_pos"] - 1].float(), -1)
-            q.append((p[wq] / (p[wq] + p[ans] + 1e-12)).item())
-            y.append(e["search"])
+        ce, groups = token_losses(logits, targets, roles)
+        for role in (DECISION, QUERY, ANSWER):
+            losses[role] += ce[groups == role].sum()
+            counts[role] += (groups == role).sum()
+        idx = roles[:, 1:] == DECISION
+        probs = torch.softmax(logits[:, :-1][idx].float(), -1)
+        q.extend((probs[:, wq] / (probs[:, wq] + probs[:, ans] + 1e-12)).tolist())
+        y.extend((targets[:, 1:][idx] == wq).tolist())
     q, y = np.array(q), np.array(y)
     return {
-        "loss": tot_loss / max(tot_tok, 1),
-        "decision_acc": float(((q > 0.5) == y).mean()),
+        "loss": float(losses.sum() / counts.sum().clamp_min(1)),
+        "token_ce": {name: float(losses[i] / counts[i]) if counts[i] else None
+                     for i, name in enumerate(("decision", "query", "answer"), start=1)},
+        "n_decisions": len(y),
+        "decision_acc": float(((q > 0.5) == y).mean()) if len(y) else None,
         "decision_auroc": auroc(q, y),
-        "predicted_search_rate": float((q > 0.5).mean()),
-        "true_search_rate": float(y.mean()),
+        "predicted_search_rate": float((q > 0.5).mean()) if len(y) else None,
+        "true_search_rate": float(y.mean()) if len(y) else None,
     }
 
 
@@ -455,11 +492,23 @@ def cmd_train(args):
     wrappers = attach_lora(lm, args.rank, args.alpha, args.dropout, args.targets)
     check_lora(lm, wrappers)
 
-    train_ex = build_examples(lm, load_joined(args.labels_dir, args.data_dir, args.train_split), args, args.train_split)
-    if args.max_train_examples:
+    train_rows = load_joined(args.labels_dir, args.data_dir, args.train_split)
+    val_rows = load_joined(args.labels_dir, args.data_dir, args.val_split)
+    if args.label_source == "combined":
+        if {r["id"] for r, _ in train_rows}.intersection(r["id"] for r, _ in val_rows):
+            raise ValueError("overlapping train and validation ids")
+        # For short GPU checks, sample before tokenizing all 24k questions.
+        if args.max_train_examples:
+            rng = random.Random(args.seed)
+            train_rows = rng.sample(train_rows, min(args.max_train_examples, len(train_rows)))
+    train_ex = build_examples(lm, train_rows, args, args.train_split)
+    if args.max_train_examples and args.label_source != "combined":
         train_ex = random.Random(args.seed).sample(train_ex, min(args.max_train_examples, len(train_ex)))
-    val_ex = build_examples(lm, load_joined(args.labels_dir, args.data_dir, args.val_split), args, args.val_split)
+    val_ex = build_examples(lm, val_rows, args, args.val_split)
     val_ex = random.Random(args.seed).sample(val_ex, min(args.max_val_examples, len(val_ex)))
+    del train_rows, val_rows
+    if not train_ex or not val_ex:
+        raise ValueError("empty training or validation sample")
     factor = 1
     if args.label_source == "model":
         train_ex, factor = oversample(train_ex, args.min_search_frac)
@@ -484,6 +533,13 @@ def cmd_train(args):
         "batch_tokens": budget, "n_train": len(train_ex), "max_answer_tokens": args.max_answer_tokens,
         "max_len": args.max_len, "seed": args.seed, "train_split": args.train_split, "labels_dir": str(args.labels_dir),
     }
+    if args.label_source == "combined" or (args.query_weight, args.answer_weight) != (1., 1.):
+        digest = hashlib.sha256()
+        for e in train_ex:
+            digest.update(json.dumps(e, sort_keys=True).encode())
+        config.update(query_weight=args.query_weight, answer_weight=args.answer_weight, chat_fraction=args.chat_fraction,
+                      max_batch_size=args.max_batch_size, warmup=args.warmup, steps_per_epoch=steps_per_epoch,
+                      train_sha256=digest.hexdigest(), n_decisions=sum(e["decision"] is not None for e in train_ex))
     ckpt_path = out / "checkpoint.pt"
     start_epoch, start_batch, step = 0, 0, 0
     if ckpt_path.exists():
@@ -496,21 +552,26 @@ def cmd_train(args):
                 w.lora_B.copy_(ck["weights"][n]["B"])
         opt.load_state_dict(ck["opt"])
         sched.load_state_dict(ck["sched"])
+        if "rng" in ck:
+            torch.set_rng_state(ck["rng"])
+            if ck["cuda_rng"] is not None:
+                torch.cuda.set_rng_state(ck["cuda_rng"], lm.device)
         start_epoch, start_batch, step = ck["epoch"], ck["batch"], ck["step"]
+        del ck
         print(f"resuming from step {step} (epoch {start_epoch + 1}, batch {start_batch})", flush=True)
 
     def save_checkpoint(epoch, batch):
         weights = {n: {"A": w.lora_A.detach().cpu(), "B": w.lora_B.detach().cpu()} for n, w in wrappers.items()}
         tmp = Path(f"{ckpt_path}.tmp")
         torch.save({"config": config, "weights": weights, "opt": opt.state_dict(), "sched": sched.state_dict(),
-                    "epoch": epoch, "batch": batch, "step": step}, tmp)
+                    "epoch": epoch, "batch": batch, "step": step, "rng": torch.get_rng_state(),
+                    "cuda_rng": torch.cuda.get_rng_state(lm.device) if str(lm.device).startswith("cuda") else None}, tmp)
         tmp.replace(ckpt_path)
 
     log = open(out / "train_log.jsonl", "a")
     if start_epoch == 0 and start_batch == 0:
         m = val_metrics(lm, val_ex, budget, args.max_batch_size)
-        print(f"before training: val loss {m['loss']:.3f}, decision accuracy {m['decision_acc']:.3f}, "
-              f"AUROC {m['decision_auroc']}", flush=True)
+        print(f"before training: val {m}", flush=True)
         log.write(json.dumps({"step": 0, "val": m}) + "\n")
     print(f"training: {total_steps} optimizer steps ({args.epochs} epochs x ~{steps_per_epoch[0]}), "
           f"{budget} tokens per micro-batch, {args.accum} micro-batches per step", flush=True)
@@ -524,14 +585,18 @@ def cmd_train(args):
         for bi in range(b0, len(batches)):
             batch = [train_ex[i] for i in batches[bi]]
             try:
-                loss, ntok = batch_loss(lm, batch, args.decision_weight)
+                loss, ntok = batch_loss(lm, batch, args.decision_weight, args.query_weight, args.answer_weight)
                 (loss / max(ntok, 1) / args.accum).backward()
             except torch.cuda.OutOfMemoryError:
                 raise SystemExit(f"out of GPU memory on a batch of {len(batch)}: lower --batch-tokens")
             run_loss, run_tok = run_loss + loss.item(), run_tok + ntok
             if (bi + 1) % args.accum and bi + 1 < len(batches):
                 continue
-            torch.nn.utils.clip_grad_norm_(params, 1.0)
+            norm = torch.nn.utils.clip_grad_norm_(params, 1.0, error_if_nonfinite=True)
+            if step == 0 and args.label_source == "combined":
+                if norm.item() == 0:
+                    raise RuntimeError("zero adapter gradient at first optimizer step")
+                print(f"First LoRA gradient norm {norm.item():.6g}", flush=True)
             opt.step()
             sched.step()
             opt.zero_grad(set_to_none=True)
@@ -558,9 +623,7 @@ def cmd_train(args):
         m = val_metrics(lm, val_ex, budget, args.max_batch_size)
         for w in wrappers.values():
             w.train()
-        print(f"epoch {epoch + 1}: val loss {m['loss']:.3f}, decision accuracy {m['decision_acc']:.3f}, "
-              f"AUROC {m['decision_auroc']}, predicted search rate {m['predicted_search_rate']:.2f} "
-              f"(true {m['true_search_rate']:.2f})", flush=True)
+        print(f"epoch {epoch + 1}: val {m}", flush=True)
         log.write(json.dumps({"step": step, "epoch": epoch + 1, "val": m}) + "\n")
         log.flush()
         save_adapter(out / f"adapter_epoch{epoch + 1}.pt", wrappers, config)
@@ -569,10 +632,13 @@ def cmd_train(args):
     for w in wrappers.values():
         w.eval()
     if stopped:
-        print(f"stopped after {step} steps (--max-steps); rerun the same command to continue", flush=True)
+        print(f"stopped after {step} steps; rerun without --max-steps to complete training", flush=True)
         return
     save_adapter(out / "adapter.pt", wrappers, config)
-    ckpt_path.unlink(missing_ok=True)  # finished: the adapter replaces the resume checkpoint
+    # A preempted combined job may still need evaluation. Keep the last
+    # optimizer checkpoint so a restart skips all completed training epochs.
+    if args.label_source != "combined":
+        ckpt_path.unlink(missing_ok=True)
     print(f"saved {out / 'adapter.pt'}", flush=True)
     if not args.no_eval:
         evaluate(lm, wrappers, args, out, config)
@@ -597,6 +663,7 @@ def evaluate(lm, wrappers, args, out_dir: Path, config: dict):
     the fine-tuned model answers every question both without search and with the labelling run's passage
     (same passages for every model, so only the decisions and the answering differ)."""
     split = args.eval_split
+    out_dir.mkdir(parents=True, exist_ok=True)
     joined = load_joined(args.labels_dir, args.data_dir, split)
     if args.eval_max:
         joined = random.Random(args.seed).sample(joined, min(args.eval_max, len(joined)))
@@ -635,6 +702,8 @@ def evaluate(lm, wrappers, args, out_dir: Path, config: dict):
             base_s.append(bool((r.get("search") or {}).get("correct")))
         rows.append(row)
     ok_ns, ok_s, dec, q_g = map(np.array, (ok_ns, ok_s, dec, q_g))
+    if not np.isfinite(q_ft).all() or not np.isfinite(q_base).all():
+        raise RuntimeError("non-finite retrieval probabilities")
 
     def acc(choose):  # choose[i] True = search
         return float(np.where(choose, ok_s, ok_ns).mean()) if len(ok_s) else None
@@ -654,12 +723,19 @@ def evaluate(lm, wrappers, args, out_dir: Path, config: dict):
             choose = q_g >= t
             curve.append({"threshold": t, "search_rate": float(choose.mean()), "accuracy": acc(choose)})
     lab_m = [(r["p_search"], r["label_model"]) for r in rows if r["label_model"] is not None]
+    factual = [r for r in rows if r["label_dataset"] and r["label_model"] is not None]
     per_source = defaultdict(list)
     for r in rows:
         per_source[r["source"]].append(r["decides_search"])
     result = {
         "split": split, "adapter_config": config, "n_questions": len(rows), "n_gradable": int(len(ok_s)),
         "methods": {k: {"search_rate": v[0], "accuracy": v[1]} for k, v in methods.items()},
+        "base_outcomes_with_adapter_decisions": {
+            "accuracy": float(np.where(dec, base_s, base_ns).mean()) if base_ns else None,
+            "search_rate": float(dec.mean()) if len(dec) else None,
+        },
+        "n_factual_labeled": len(factual),
+        "decision_auroc_factual": auroc([r["p_search"] for r in factual], [r["label_model"] for r in factual]),
         "decision_auroc_vs_model_labels": auroc([p for p, _ in lab_m], [l == 1 for _, l in lab_m]) if lab_m else None,
         "decision_auroc_vs_dataset_labels": auroc([r["p_search"] for r in rows], [r["label_dataset"] for r in rows]),
         "search_rate_by_source": {s: float(np.mean(v)) for s, v in sorted(per_source.items())},
@@ -743,7 +819,7 @@ def cmd_check(args):
     t0 = time.time()
     for step in range(1, args.steps + 1):
         batch = rng.sample(ex, min(len(ex), 8))
-        loss, ntok = batch_loss(lm, batch, args.decision_weight)
+        loss, ntok = batch_loss(lm, batch, args.decision_weight, args.query_weight, args.answer_weight)
         (loss / max(ntok, 1)).backward()
         torch.nn.utils.clip_grad_norm_(params, 1.0)
         opt.step()
@@ -776,7 +852,7 @@ def main(argv=None):
         p.add_argument("--seed", type=int, default=0)
 
     def lora(p):
-        p.add_argument("--label-source", default="dataset", choices=["dataset", "model"])
+        p.add_argument("--label-source", default="dataset", choices=["dataset", "model", "combined"])
         p.add_argument("--unlabeled", default="skip", choices=["skip", "search", "no-search", "prior"],
                        help="model labels: what to do with questions answered wrongly both ways")
         p.add_argument("--rank", type=int, default=16)
@@ -786,6 +862,8 @@ def main(argv=None):
         p.add_argument("--max-answer-tokens", type=int, default=64, help="long answers (Dolly, SmolTalk) are cut")
         p.add_argument("--decision-weight", type=float, default=10.0,
                        help="loss weight of the decision token (<WEB_QUERY> or 'Answer') vs. 1 for the other tokens")
+        p.add_argument("--query-weight", type=float, default=1.0)
+        p.add_argument("--answer-weight", type=float, default=1.0)
         p.add_argument("--max-len", type=int, default=1024, help="longer examples are skipped")
 
     p = sub.add_parser("train", help="train an adapter, then evaluate it")
@@ -793,6 +871,8 @@ def main(argv=None):
     lora(p)
     p.add_argument("--out-dir", default=None, help="default: lora_<label-source>")
     p.add_argument("--train-split", default="train")
+    p.add_argument("--chat-fraction", type=float, default=0.0,
+                   help="wrap this fraction of gradable combined training questions in chat prompts")
     p.add_argument("--val-split", default="val")
     p.add_argument("--eval-split", default="test")
     p.add_argument("--epochs", type=int, default=2)
@@ -818,12 +898,27 @@ def main(argv=None):
     p = sub.add_parser("check", help="smoke test: LoRA works on this model and a few steps learn")
     common(p)
     lora(p)
-    p.set_defaults(labels_dir="labels_pilot")
+    p.set_defaults(labels_dir="labels_pilot", chat_fraction=0.0)
     p.add_argument("--split", default="val")
     p.add_argument("--steps", type=int, default=30)
     p.add_argument("--lr", type=float, default=1e-3)
 
     args = ap.parse_args(argv)
+    if args.cmd == "train" and min(args.epochs, args.accum, args.max_val_examples, args.log_every) < 1:
+        ap.error("epochs, accum, max-val-examples and log-every must be positive")
+    if args.cmd in ("train", "check"):
+        weights = (args.decision_weight, args.query_weight, args.answer_weight)
+        if not all(math.isfinite(v) and v >= 0 for v in weights) or max(weights) == 0:
+            ap.error("loss weights must be finite and nonnegative with at least one positive value")
+        if not 0 <= args.chat_fraction <= 1 or (args.chat_fraction and args.label_source != "combined"):
+            ap.error("--chat-fraction must be in [0,1] and requires combined training")
+        if args.label_source == "combined":
+            if args.unlabeled != "skip":
+                ap.error("combined mode always masks missing decisions")
+            if args.cmd == "train" and (args.train_split, args.val_split) != ("train", "val"):
+                ap.error("combined training requires train and val splits")
+            if args.cmd == "check" and args.split != "train":
+                ap.error("use --split train for a combined training check")
     {"train": cmd_train, "eval": cmd_eval, "check": cmd_check}[args.cmd](args)
 
 
