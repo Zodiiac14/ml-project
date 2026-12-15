@@ -1,5 +1,15 @@
 # Session progress
 
+## Current state
+
+Implementation and offline validation complete on `integration/extended-project`. All experiment contributions are committed. Start with [TEAM_HANDOVER.md](TEAM_HANDOVER.md), [GIT_HANDOVER.md](GIT_HANDOVER.md) and [IMPLEMENTATION_REPORT.md](IMPLEMENTATION_REPORT.md).
+
+Run `bash tests/local.sh` and `bash rcp/rcp.sh --dry-run deploy` from this repository. CPU results, plots and predictions are tracked under `results/`. Keep further project filesystem work inside this checkout. Earlier isolated worktrees have been integrated and left untouched. No credentials are needed for offline work. No GitHub push, remote repository edits, SSH connections to RCP, transfers or job submissions were made.
+
+Pending external verification is the account owner's GPU smoke run. See RUN_RCP.md. No unattended remote work is authorized. Only after human verification can the two default jobs run. The optional ablation and live pilot remain unexecuted.
+
+## Development log in chronological order
+
 All changes are local. Base is b9d4f1f, also the untouched main. No remote operations authorized.
 Run commands at repository root with .venv/bin/python. Follow IMPLEMENT.md and keep existing artifacts intact.
 
