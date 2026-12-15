@@ -10,3 +10,4 @@ Run commands at repository root with .venv/bin/python. Follow IMPLEMENT.md and k
 - Shared data checks pass for 30,000 IDs. Train/validation/test retain 16,000/2,000/2,000 questions with two graded answers. Three data and two confidence tests passed.
 - Recomputed archived accuracy/search and factual AUROC from per-question files. Dataset 0.246/0.749/0.5880, model 0.2165/0.604/0.8221 (490 factual labels). Confidence selection code ready. Next implement BCE and calibration.
 - Both BCE models trained locally, seed 17. Calibrated validation BCE 0.418295 logistic (epoch 23), 0.405801 MLP (epoch 38). Two value tests passed. Next budget matching and abstention.
+- Cost policy implements strict delta, validation cutoff, capped requests and matched quotas with paired bootstrap. Two tests passed. Next selective prediction and full study.
