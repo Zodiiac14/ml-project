@@ -1,0 +1,27 @@
+# Trusted local Bash configuration. Copy to ~/.config/querylm.conf, fill in
+# the first four fields using RUN_RCP.md. Never put secrets in this file.
+GASPAR=
+RCP_UID=
+RCP_GID=
+VERSION=
+
+PROJECT=course-cs-433-bradic
+JUMPHOST=jumphost.rcp.epfl.ch
+IMAGE=nvcr.io/nvidia/pytorch:25.05-py3
+POOL=a100-40g
+PVC=home
+REMOTE_PARENT=querylm-runs
+RESULTS="$HOME/querylm-results"
+GPUS=1
+CPUS=4
+MEMORY=24G
+REVISION=02b81e48f11cc84ab7f38829c700487aec621f79
+RANK=16
+ALPHA=32
+EPOCHS=2
+BATCH_TOKENS=4096
+ACCUM=4
+SAVE_EVERY=100
+SEED=0
+DECISION_WEIGHT=10
+ABLATION_WEIGHT=1
