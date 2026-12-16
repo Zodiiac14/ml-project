@@ -1,6 +1,12 @@
 # Session progress
 
-## Current state
+## After RCP collection
+
+The account owner completed the smoke test and all three GPU experiments. The local analysis of collection `20261215-175457-24406-W5VlOB3E` verified the four job logs, seven adapter evaluations and selected estimator predictions. No additional jobs or remote actions were taken during the analysis. The [final findings](FINAL_RESULTS.md), six figures and consolidated tables under `results/final/` are ready. All 28 Python tests and mocked orchestration passed. Use [TEAM_HANDOVER.md](TEAM_HANDOVER.md) for local reproduction and paper review.
+
+A second local reproduction matched all 21 CSV tables, six figures and audit JSON byte for byte. Report links and headline tables were checked against the generated outputs. Git metadata is read-only under the current sandbox. The new analysis, results and handover are in the working tree, uncommitted. The private collection stays ignored.
+
+## Earlier state before RCP execution
 
 Implementation and offline validation complete on `integration/extended-project`. All experiment contributions are committed. Start with [TEAM_HANDOVER.md](TEAM_HANDOVER.md), [GIT_HANDOVER.md](GIT_HANDOVER.md) and [IMPLEMENTATION_REPORT.md](IMPLEMENTATION_REPORT.md).
 
