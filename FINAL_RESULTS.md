@@ -177,4 +177,4 @@ The separate text-only logistic control flipped 7.2% of factual, 3.8% of GSM8K, 
 3. **Supporting results** should include the decision-weight ablation and hidden logistic comparator. Put full quota and cost sweeps, training traces, sensitivity tables and abstention in the appendix unless selective answering is a central research question.
 4. Exclude smoke metrics from scientific comparisons. The optional multi-step pilot has no live trajectories. Avoid claims about live retrieval, generalization to new generators, measured compute savings or universal superiority.
 
-[Reproduction and handover](TEAM_HANDOVER.md) · [Original protocol](EXPERIMENTS.md) · [Analysis code](retrieval/final.py). OpenAI Codex assisted with the implementation, local audit, statistical comparisons, figures and writing. The reported GPU measurements come from the supplied collection.
+[Reproduction and handover](TEAM_HANDOVER.md) · [Original protocol](EXPERIMENTS.md) · [Analysis code](retrieval/final.py). AI-assisted development and analysis were used; the course report will document the specific tools and contributions. The reported GPU measurements come from the supplied collection.

@@ -2,7 +2,7 @@
 
 **The smoke test, combined LoRA, hidden-state estimation and decision-weight ablation all completed successfully.** The downloaded collection is `.rcp/results/20261215-175457-24406-W5VlOB3E/`. No GPU work is pending for this report. Do not rerun the deployment workflow to reproduce the analysis.
 
-Start with [FINAL_RESULTS.md](FINAL_RESULTS.md). It supersedes the pre-GPU status in [IMPLEMENTATION_REPORT.md](IMPLEMENTATION_REPORT.md) and the earlier session log. [EXPERIMENTS.md](EXPERIMENTS.md) and [LORA.md](LORA.md) describe the original protocol.
+Start with [FINAL_RESULTS.md](FINAL_RESULTS.md). It supersedes the pre-GPU status in [IMPLEMENTATION_REPORT.md](IMPLEMENTATION_REPORT.md). [EXPERIMENTS.md](EXPERIMENTS.md) and [LORA.md](LORA.md) describe the original protocol.
 
 ## What to put in the paper
 
