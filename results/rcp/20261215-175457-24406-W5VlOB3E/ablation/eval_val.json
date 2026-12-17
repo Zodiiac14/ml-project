@@ -1,0 +1,199 @@
+{
+  "split": "val",
+  "adapter_config": {
+    "base_model": "Kausp11/querylm-dclm-1.4b",
+    "revision": "02b81e48f11cc84ab7f38829c700487aec621f79",
+    "commit": "02b81e48f11cc84ab7f38829c700487aec621f79",
+    "label_source": "combined",
+    "unlabeled": "skip",
+    "oversample": 1,
+    "rank": 16,
+    "alpha": 32.0,
+    "dropout": 0.0,
+    "targets": null,
+    "lr": 0.0002,
+    "epochs": 2,
+    "accum": 4,
+    "decision_weight": 1.0,
+    "batch_tokens": 4096,
+    "n_train": 23893,
+    "max_answer_tokens": 64,
+    "max_len": 1024,
+    "seed": 0,
+    "train_split": "train",
+    "labels_dir": "labels",
+    "query_weight": 1.0,
+    "answer_weight": 1.0,
+    "chat_fraction": 0.0,
+    "max_batch_size": 32,
+    "warmup": 0.03,
+    "steps_per_epoch": [
+      290,
+      289
+    ],
+    "train_sha256": "1d635cfa05498a4c68a97bca4654dbc880b94f52322bbf5304cb3505703fd0e7",
+    "n_decisions": 15891
+  },
+  "n_questions": 3000,
+  "n_gradable": 2000,
+  "methods": {
+    "never search": {
+      "search_rate": 0.0,
+      "accuracy": 0.1375
+    },
+    "always search": {
+      "search_rate": 1.0,
+      "accuracy": 0.2515
+    },
+    "fine-tuned model decides": {
+      "search_rate": 0.476,
+      "accuracy": 0.219
+    },
+    "oracle (best of both)": {
+      "search_rate": 0.1365,
+      "accuracy": 0.274
+    },
+    "base model, never (few-shot)": {
+      "search_rate": 0.0,
+      "accuracy": 0.13
+    },
+    "base model, always (few-shot)": {
+      "search_rate": 1.0,
+      "accuracy": 0.2355
+    }
+  },
+  "base_outcomes_with_adapter_decisions": {
+    "accuracy": 0.2095,
+    "search_rate": 0.476
+  },
+  "n_factual_labeled": 501,
+  "decision_auroc_factual": 0.768999649335331,
+  "decision_auroc_vs_model_labels": 0.9285753532347981,
+  "decision_auroc_vs_dataset_labels": 0.9973613333333333,
+  "search_rate_by_source": {
+    "dolly": 0.0,
+    "gsm8k": 0.0,
+    "nq_open": 0.622,
+    "popqa": 0.774,
+    "smoltalk": 0.0,
+    "trivia_qa": 0.508
+  },
+  "base_model_mean_p_search": 0.002849018487241627,
+  "curve": [
+    {
+      "threshold": 0.0010876531014218926,
+      "search_rate": 1.0,
+      "accuracy": 0.2515
+    },
+    {
+      "threshold": 0.0031189203378744423,
+      "search_rate": 0.95,
+      "accuracy": 0.252
+    },
+    {
+      "threshold": 0.00440438212826848,
+      "search_rate": 0.9,
+      "accuracy": 0.2525
+    },
+    {
+      "threshold": 0.006265057250857353,
+      "search_rate": 0.85,
+      "accuracy": 0.2525
+    },
+    {
+      "threshold": 0.009344627521932125,
+      "search_rate": 0.8,
+      "accuracy": 0.253
+    },
+    {
+      "threshold": 0.033676888793706894,
+      "search_rate": 0.75,
+      "accuracy": 0.252
+    },
+    {
+      "threshold": 0.15280386954545974,
+      "search_rate": 0.7,
+      "accuracy": 0.2495
+    },
+    {
+      "threshold": 0.2567099764943124,
+      "search_rate": 0.65,
+      "accuracy": 0.243
+    },
+    {
+      "threshold": 0.3255939543247223,
+      "search_rate": 0.6,
+      "accuracy": 0.2365
+    },
+    {
+      "threshold": 0.39424756020307555,
+      "search_rate": 0.55,
+      "accuracy": 0.2295
+    },
+    {
+      "threshold": 0.4704305827617645,
+      "search_rate": 0.501,
+      "accuracy": 0.2235
+    },
+    {
+      "threshold": 0.5,
+      "search_rate": 0.4825,
+      "accuracy": 0.22
+    },
+    {
+      "threshold": 0.5367723375558854,
+      "search_rate": 0.45,
+      "accuracy": 0.2165
+    },
+    {
+      "threshold": 0.616654658317566,
+      "search_rate": 0.4,
+      "accuracy": 0.2105
+    },
+    {
+      "threshold": 0.6854279696941377,
+      "search_rate": 0.35,
+      "accuracy": 0.2015
+    },
+    {
+      "threshold": 0.7525700688362122,
+      "search_rate": 0.3,
+      "accuracy": 0.1915
+    },
+    {
+      "threshold": 0.8155532479286194,
+      "search_rate": 0.25,
+      "accuracy": 0.1765
+    },
+    {
+      "threshold": 0.8660038232803344,
+      "search_rate": 0.2,
+      "accuracy": 0.1685
+    },
+    {
+      "threshold": 0.9085025161504746,
+      "search_rate": 0.15,
+      "accuracy": 0.163
+    },
+    {
+      "threshold": 0.9419995129108429,
+      "search_rate": 0.1,
+      "accuracy": 0.153
+    },
+    {
+      "threshold": 0.9642089068889619,
+      "search_rate": 0.05,
+      "accuracy": 0.1455
+    },
+    {
+      "threshold": 0.9945220947265625,
+      "search_rate": 0.0005,
+      "accuracy": 0.1375
+    },
+    {
+      "threshold": 1.01,
+      "search_rate": 0.0,
+      "accuracy": 0.1375
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+Tue Dec 15 18:01:41 UTC 2026 starting ablation on ql-bradic-20261215-175457-24406-ablation-0-0
+GPU NVIDIA A100-SXM4-40GB torch 2.8.0a0+5228986c39.nv25.05 transformers 4.56.0 numpy 1.26.4 matplotlib 3.9.4
+loading Kausp11/querylm-dclm-1.4b@02b81e48f11cc84ab7f38829c700487aec621f79 on cuda (bfloat16) ...
+The tokenizer class you load from this checkpoint is not the same type as the class this function is called from. It may result in unexpected tokenization. 
+The tokenizer class you load from this checkpoint is 'GPT2Tokenizer'. 
+The class this function is called from is 'PreTrainedTokenizerFast'.
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00, 61.00it/s]
+LoRA OK: 144 layers adapted, 14.2M trainable parameters (0.54% of the model)
+    24 x transformer.h.*.attn.c_k
+    24 x transformer.h.*.attn.c_proj
+    24 x transformer.h.*.attn.c_q
+    24 x transformer.h.*.attn.c_v
+    24 x transformer.h.*.mlp.c_fc
+    24 x transformer.h.*.mlp.c_proj
+[train] 23893 examples (11999 search, 11894 no search), skipped {'too long': 107}
+[train] model decisions (None masked) {None: 8002, 0: 13727, 1: 2164}
+[val] 2982 examples (1500 search, 1482 no search), skipped {'too long': 18}
+[val] model decisions (None masked) {0: 1709, None: 999, 1: 274}
+before training: val {'loss': 2.0190819393561057, 'token_ce': {'decision': 9.280731834571759, 'query': 0.2924243922342532, 'answer': 2.158879789000359}, 'n_decisions': 667, 'decision_acc': 0.8680659670164917, 'decision_auroc': 0.17681331747919143, 'predicted_search_rate': 0.0014992503748125937, 'true_search_rate': 0.13043478260869565}
+training: 579 optimizer steps (2 epochs x ~290), 4096 tokens per micro-batch, 4 micro-batches per step
+/home/bradic/querylm-runs/20261215-175457-24406/finetune_lora.py:592: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /opt/pytorch/pytorch/aten/src/ATen/native/Scalar.cpp:22.)
+  run_loss, run_tok = run_loss + loss.item(), run_tok + ntok
+First LoRA gradient norm 0.619413
+step 20/579  epoch 1  weighted loss 1.7748  lr 2.00e-04  0.4 min, ~10 min left
+step 40/579  epoch 1  weighted loss 1.2401  lr 1.99e-04  0.7 min, ~10 min left
+step 60/579  epoch 1  weighted loss 1.1523  lr 1.97e-04  1.1 min, ~10 min left
+step 80/579  epoch 1  weighted loss 1.0958  lr 1.94e-04  1.5 min, ~9 min left
+step 100/579  epoch 1  weighted loss 1.0811  lr 1.90e-04  1.8 min, ~9 min left
+step 120/579  epoch 1  weighted loss 1.0981  lr 1.85e-04  2.2 min, ~8 min left
+step 140/579  epoch 1  weighted loss 1.0888  lr 1.80e-04  2.6 min, ~8 min left
+step 160/579  epoch 1  weighted loss 1.0162  lr 1.73e-04  2.9 min, ~8 min left
+step 180/579  epoch 1  weighted loss 1.0895  lr 1.65e-04  3.3 min, ~7 min left
+step 200/579  epoch 1  weighted loss 0.9563  lr 1.57e-04  3.7 min, ~7 min left
+step 220/579  epoch 1  weighted loss 0.9857  lr 1.48e-04  4.1 min, ~7 min left
+step 240/579  epoch 1  weighted loss 0.9222  lr 1.39e-04  4.4 min, ~6 min left
+step 260/579  epoch 1  weighted loss 0.9890  lr 1.29e-04  4.8 min, ~6 min left
+step 280/579  epoch 1  weighted loss 0.9961  lr 1.19e-04  5.2 min, ~6 min left
+epoch 1: val {'loss': 1.0416383310086041, 'token_ce': {'decision': 0.2455809902779568, 'query': 0.10651121939869689, 'answer': 1.2869366386820087}, 'n_decisions': 667, 'decision_acc': 0.9025487256371814, 'decision_auroc': 0.9173801030519223, 'predicted_search_rate': 0.10194902548725637, 'true_search_rate': 0.13043478260869565}
+step 300/579  epoch 2  weighted loss 0.9386  lr 1.09e-04  5.6 min, ~5 min left
+step 320/579  epoch 2  weighted loss 0.9089  lr 9.90e-05  6.0 min, ~5 min left
+step 340/579  epoch 2  weighted loss 0.9613  lr 8.91e-05  6.4 min, ~4 min left
+step 360/579  epoch 2  weighted loss 0.8743  lr 7.94e-05  6.8 min, ~4 min left
+step 380/579  epoch 2  weighted loss 0.9504  lr 7.02e-05  7.1 min, ~4 min left
+step 400/579  epoch 2  weighted loss 0.9241  lr 6.14e-05  7.5 min, ~3 min left
+step 420/579  epoch 2  weighted loss 0.8458  lr 5.33e-05  7.9 min, ~3 min left
+step 440/579  epoch 2  weighted loss 0.9646  lr 4.58e-05  8.2 min, ~3 min left
+step 460/579  epoch 2  weighted loss 0.9682  lr 3.92e-05  8.6 min, ~2 min left
+step 480/579  epoch 2  weighted loss 0.9125  lr 3.34e-05  9.0 min, ~2 min left
+step 500/579  epoch 2  weighted loss 1.0060  lr 2.86e-05  9.3 min, ~1 min left
+step 520/579  epoch 2  weighted loss 0.9027  lr 2.49e-05  9.7 min, ~1 min left
+step 540/579  epoch 2  weighted loss 0.8451  lr 2.21e-05  10.1 min, ~1 min left
+step 560/579  epoch 2  weighted loss 0.8740  lr 2.05e-05  10.5 min, ~0 min left
+step 579/579  epoch 2  weighted loss 0.9474  lr 2.00e-05  10.8 min, ~0 min left
+epoch 2: val {'loss': 1.0372081469675336, 'token_ce': {'decision': 0.22631496679585153, 'query': 0.10721496122066564, 'answer': 1.2818485241345459}, 'n_decisions': 667, 'decision_acc': 0.904047976011994, 'decision_auroc': 0.9232560443915973, 'predicted_search_rate': 0.10344827586206896, 'true_search_rate': 0.13043478260869565}
+saved /home/bradic/querylm-runs/20261215-175457-24406/outputs/ablation/adapter.pt
+
+[eval val] 3000 questions: decision probabilities ...
+[eval val] answering 2000 gradable questions without and with search ...
+
+[eval val] 2000 gradable questions (PopQA, NQ, TriviaQA, GSM8K)
+method                           search %  accuracy %
+never search                          0.0        13.8
+always search                       100.0        25.1
+fine-tuned model decides             47.6        21.9
+oracle (best of both)                13.7        27.4
+base model, never (few-shot)          0.0        13.0
+base model, always (few-shot)       100.0        23.5
+decision AUROC: vs model labels 0.9285753532347981, vs dataset labels 0.9973613333333333
+fine-tuned model searches for: dolly 0%, gsm8k 0%, nq_open 62%, popqa 77%, smoltalk 0%, trivia_qa 51%
+base model's own P(search) on average: 0.003
+wrote eval_val.json, eval_val_rows.jsonl and eval_val_curve.png to /home/bradic/querylm-runs/20261215-175457-24406/outputs/ablation/
+Verified checkpoint at step 579 and validation on 2000 gradable questions
+loading Kausp11/querylm-dclm-1.4b@02b81e48f11cc84ab7f38829c700487aec621f79 on cuda (bfloat16) ...
+The tokenizer class you load from this checkpoint is not the same type as the class this function is called from. It may result in unexpected tokenization. 
+The tokenizer class you load from this checkpoint is 'GPT2Tokenizer'. 
+The class this function is called from is 'PreTrainedTokenizerFast'.
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00, 65.55it/s]
+loaded /home/bradic/querylm-runs/20261215-175457-24406/outputs/ablation/adapter.pt: 144 adapted layers, trained on combined labels
+
+[eval test] 3000 questions: decision probabilities ...
+[eval test] answering 2000 gradable questions without and with search ...
+
+[eval test] 2000 gradable questions (PopQA, NQ, TriviaQA, GSM8K)
+method                           search %  accuracy %
+never search                          0.0        13.6
+always search                       100.0        25.2
+fine-tuned model decides             47.3        22.3
+oracle (best of both)                14.1        27.8
+base model, never (few-shot)          0.0        12.4
+base model, always (few-shot)       100.0        22.1
+decision AUROC: vs model labels 0.9541487754452926, vs dataset labels 0.9970564444444444
+fine-tuned model searches for: dolly 0%, gsm8k 0%, nq_open 61%, popqa 77%, smoltalk 0%, trivia_qa 51%
+base model's own P(search) on average: 0.003
+wrote eval_test.json, eval_test_rows.jsonl and eval_test_curve.png to /home/bradic/querylm-runs/20261215-175457-24406/outputs/ablation/
+SUCCESS ablation
+Tue Dec 15 18:17:27 UTC 2026 ablation exit=0

@@ -1,0 +1,197 @@
+{
+  "split": "val",
+  "adapter_config": {
+    "base_model": "Kausp11/querylm-dclm-1.4b",
+    "revision": "02b81e48f11cc84ab7f38829c700487aec621f79",
+    "commit": "02b81e48f11cc84ab7f38829c700487aec621f79",
+    "label_source": "combined",
+    "unlabeled": "skip",
+    "oversample": 1,
+    "rank": 16,
+    "alpha": 32.0,
+    "dropout": 0.0,
+    "targets": null,
+    "lr": 0.0002,
+    "epochs": 1,
+    "accum": 1,
+    "decision_weight": 10.0,
+    "batch_tokens": 1024,
+    "n_train": 32,
+    "max_answer_tokens": 64,
+    "max_len": 1024,
+    "seed": 0,
+    "train_split": "train",
+    "labels_dir": "labels",
+    "query_weight": 1.0,
+    "answer_weight": 1.0,
+    "chat_fraction": 0.0,
+    "max_batch_size": 32,
+    "warmup": 0.03,
+    "steps_per_epoch": [
+      7
+    ],
+    "train_sha256": "1ad97944eb785c719c5787163ffd8d0d471bb336ac3603a93aa909df96ec031b",
+    "n_decisions": 22
+  },
+  "n_questions": 16,
+  "n_gradable": 13,
+  "methods": {
+    "never search": {
+      "search_rate": 0.0,
+      "accuracy": 0.07692307692307693
+    },
+    "always search": {
+      "search_rate": 1.0,
+      "accuracy": 0.07692307692307693
+    },
+    "fine-tuned model decides": {
+      "search_rate": 0.0,
+      "accuracy": 0.07692307692307693
+    },
+    "oracle (best of both)": {
+      "search_rate": 0.0,
+      "accuracy": 0.07692307692307693
+    },
+    "base model, never (few-shot)": {
+      "search_rate": 0.0,
+      "accuracy": 0.23076923076923078
+    },
+    "base model, always (few-shot)": {
+      "search_rate": 1.0,
+      "accuracy": 0.23076923076923078
+    }
+  },
+  "base_outcomes_with_adapter_decisions": {
+    "accuracy": 0.23076923076923078,
+    "search_rate": 0.0
+  },
+  "n_factual_labeled": 3,
+  "decision_auroc_factual": null,
+  "decision_auroc_vs_model_labels": null,
+  "decision_auroc_vs_dataset_labels": 0.07936507936507936,
+  "search_rate_by_source": {
+    "dolly": 0.0,
+    "gsm8k": 0.0,
+    "popqa": 0.0,
+    "smoltalk": 0.0,
+    "trivia_qa": 0.0
+  },
+  "base_model_mean_p_search": 0.00024105632672402968,
+  "curve": [
+    {
+      "threshold": 1.329271831496115e-10,
+      "search_rate": 1.0,
+      "accuracy": 0.07692307692307693
+    },
+    {
+      "threshold": 2.2433027657697835e-10,
+      "search_rate": 0.9230769230769231,
+      "accuracy": 0.07692307692307693
+    },
+    {
+      "threshold": 5.098169886252892e-10,
+      "search_rate": 0.8461538461538461,
+      "accuracy": 0.07692307692307693
+    },
+    {
+      "threshold": 1.1834709379154876e-09,
+      "search_rate": 0.8461538461538461,
+      "accuracy": 0.07692307692307693
+    },
+    {
+      "threshold": 1.4935954473216385e-09,
+      "search_rate": 0.7692307692307693,
+      "accuracy": 0.07692307692307693
+    },
+    {
+      "threshold": 1.621955236785766e-09,
+      "search_rate": 0.7692307692307693,
+      "accuracy": 0.07692307692307693
+    },
+    {
+      "threshold": 1.8841824100945817e-09,
+      "search_rate": 0.6923076923076923,
+      "accuracy": 0.07692307692307693
+    },
+    {
+      "threshold": 3.630652045671924e-09,
+      "search_rate": 0.6153846153846154,
+      "accuracy": 0.07692307692307693
+    },
+    {
+      "threshold": 8.345606605786321e-09,
+      "search_rate": 0.6153846153846154,
+      "accuracy": 0.07692307692307693
+    },
+    {
+      "threshold": 1.75547533842746e-08,
+      "search_rate": 0.5384615384615384,
+      "accuracy": 0.07692307692307693
+    },
+    {
+      "threshold": 2.9010996271949807e-08,
+      "search_rate": 0.5384615384615384,
+      "accuracy": 0.07692307692307693
+    },
+    {
+      "threshold": 3.685941152298256e-08,
+      "search_rate": 0.46153846153846156,
+      "accuracy": 0.07692307692307693
+    },
+    {
+      "threshold": 5.1713094251226774e-08,
+      "search_rate": 0.38461538461538464,
+      "accuracy": 0.07692307692307693
+    },
+    {
+      "threshold": 8.057731193389376e-08,
+      "search_rate": 0.38461538461538464,
+      "accuracy": 0.07692307692307693
+    },
+    {
+      "threshold": 1.0555913121379491e-07,
+      "search_rate": 0.3076923076923077,
+      "accuracy": 0.07692307692307693
+    },
+    {
+      "threshold": 1.2859975129231316e-07,
+      "search_rate": 0.3076923076923077,
+      "accuracy": 0.07692307692307693
+    },
+    {
+      "threshold": 1.327210753743202e-07,
+      "search_rate": 0.23076923076923078,
+      "accuracy": 0.07692307692307693
+    },
+    {
+      "threshold": 1.5621045577063352e-07,
+      "search_rate": 0.15384615384615385,
+      "accuracy": 0.07692307692307693
+    },
+    {
+      "threshold": 2.1843594879555903e-07,
+      "search_rate": 0.15384615384615385,
+      "accuracy": 0.07692307692307693
+    },
+    {
+      "threshold": 3.0616673711847404e-07,
+      "search_rate": 0.07692307692307693,
+      "accuracy": 0.07692307692307693
+    },
+    {
+      "threshold": 4.0665017309038376e-07,
+      "search_rate": 0.07692307692307693,
+      "accuracy": 0.07692307692307693
+    },
+    {
+      "threshold": 0.5,
+      "search_rate": 0.0,
+      "accuracy": 0.07692307692307693
+    },
+    {
+      "threshold": 1.01,
+      "search_rate": 0.0,
+      "accuracy": 0.07692307692307693
+    }
+  ]
+}

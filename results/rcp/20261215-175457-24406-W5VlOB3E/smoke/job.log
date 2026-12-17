@@ -1,0 +1,54 @@
+Tue Dec 15 17:58:12 UTC 2026 starting smoke on ql-bradic-20261215-175457-24406-smoke-0-0
+GPU NVIDIA A100-SXM4-40GB torch 2.8.0a0+5228986c39.nv25.05 transformers 4.56.0 numpy 1.26.4 matplotlib 3.9.4
+loading Kausp11/querylm-dclm-1.4b@02b81e48f11cc84ab7f38829c700487aec621f79 on cuda (bfloat16) ...
+The tokenizer class you load from this checkpoint is not the same type as the class this function is called from. It may result in unexpected tokenization. 
+The tokenizer class you load from this checkpoint is 'GPT2Tokenizer'. 
+The class this function is called from is 'PreTrainedTokenizerFast'.
+`torch_dtype` is deprecated! Use `dtype` instead!
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:15<00:15, 15.90s/it]Fetching 2 files: 100%|██████████| 2/2 [00:15<00:00,  7.95s/it]
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:03<00:03,  3.10s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:03<00:00,  1.59s/it]
+LoRA OK: 144 layers adapted, 14.2M trainable parameters (0.54% of the model)
+    24 x transformer.h.*.attn.c_k
+    24 x transformer.h.*.attn.c_proj
+    24 x transformer.h.*.attn.c_q
+    24 x transformer.h.*.attn.c_v
+    24 x transformer.h.*.mlp.c_fc
+    24 x transformer.h.*.mlp.c_proj
+[train] 32 examples (17 search, 15 no search)
+[train] model decisions (None masked) {None: 10, 0: 19, 1: 3}
+[val] 2982 examples (1500 search, 1482 no search), skipped {'too long': 18}
+[val] model decisions (None masked) {0: 1709, None: 999, 1: 274}
+before training: val {'loss': 2.229220830100722, 'token_ce': {'decision': 12.071812311808268, 'query': 0.1841593144953936, 'answer': 2.5938617628447864}, 'n_decisions': 9, 'decision_acc': 0.7777777777777778, 'decision_auroc': 0.14285714285714285, 'predicted_search_rate': 0.0, 'true_search_rate': 0.2222222222222222}
+training: 7 optimizer steps (1 epochs x ~7), 1024 tokens per micro-batch, 1 micro-batches per step
+/home/bradic/querylm-runs/20261215-175457-24406/finetune_lora.py:592: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /opt/pytorch/pytorch/aten/src/ATen/native/Scalar.cpp:22.)
+  run_loss, run_tok = run_loss + loss.item(), run_tok + ntok
+First LoRA gradient norm 3.17418
+step 1/7  epoch 1  weighted loss 2.8353  lr 2.00e-04  0.0 min, ~0 min left
+step 2/7  epoch 1  weighted loss 2.6538  lr 1.88e-04  0.0 min, ~0 min left
+step 3/7  epoch 1  weighted loss 2.4949  lr 1.55e-04  0.0 min, ~0 min left
+step 4/7  epoch 1  weighted loss 5.5608  lr 1.10e-04  0.0 min, ~0 min left
+step 5/7  epoch 1  weighted loss 2.2252  lr 6.50e-05  0.1 min, ~0 min left
+step 6/7  epoch 1  weighted loss 2.9107  lr 3.21e-05  0.1 min, ~0 min left
+step 7/7  epoch 1  weighted loss 4.1856  lr 2.00e-05  0.1 min, ~0 min left
+epoch 1: val {'loss': 2.1139336422391652, 'token_ce': {'decision': 8.675054126315647, 'query': 0.18802798753497244, 'answer': 2.5568059181680485}, 'n_decisions': 9, 'decision_acc': 0.7777777777777778, 'decision_auroc': 0.14285714285714285, 'predicted_search_rate': 0.0, 'true_search_rate': 0.2222222222222222}
+saved /home/bradic/querylm-runs/20261215-175457-24406/outputs/smoke/adapter.pt
+
+[eval val] 16 questions: decision probabilities ...
+[eval val] answering 13 gradable questions without and with search ...
+
+[eval val] 13 gradable questions (PopQA, NQ, TriviaQA, GSM8K)
+method                           search %  accuracy %
+never search                          0.0         7.7
+always search                       100.0         7.7
+fine-tuned model decides              0.0         7.7
+oracle (best of both)                 0.0         7.7
+base model, never (few-shot)          0.0        23.1
+base model, always (few-shot)       100.0        23.1
+decision AUROC: vs model labels None, vs dataset labels 0.07936507936507936
+fine-tuned model searches for: dolly 0%, gsm8k 0%, popqa 0%, smoltalk 0%, trivia_qa 0%
+base model's own P(search) on average: 0.000
+wrote eval_val.json, eval_val_rows.jsonl and eval_val_curve.png to /home/bradic/querylm-runs/20261215-175457-24406/outputs/smoke/
+Verified checkpoint at step 7 and validation on 13 gradable questions
+SUCCESS smoke
+Tue Dec 15 18:00:17 UTC 2026 smoke exit=0

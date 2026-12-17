@@ -1,0 +1,80 @@
+{
+  "policy": "adapter",
+  "config": {
+    "base_model": "Kausp11/querylm-dclm-1.4b",
+    "revision": "02b81e48f11cc84ab7f38829c700487aec621f79",
+    "commit": "02b81e48f11cc84ab7f38829c700487aec621f79",
+    "label_source": "combined",
+    "unlabeled": "skip",
+    "oversample": 1,
+    "rank": 16,
+    "alpha": 32.0,
+    "dropout": 0.0,
+    "targets": null,
+    "lr": 0.0002,
+    "epochs": 2,
+    "accum": 4,
+    "decision_weight": 10.0,
+    "batch_tokens": 4096,
+    "n_train": 23893,
+    "max_answer_tokens": 64,
+    "max_len": 1024,
+    "seed": 0,
+    "train_split": "train",
+    "labels_dir": "labels",
+    "query_weight": 1.0,
+    "answer_weight": 1.0,
+    "chat_fraction": 0.0,
+    "max_batch_size": 32,
+    "warmup": 0.03,
+    "steps_per_epoch": [
+      290,
+      289
+    ],
+    "train_sha256": "1d635cfa05498a4c68a97bca4654dbc880b94f52322bbf5304cb3505703fd0e7",
+    "n_decisions": 15891
+  },
+  "cutoff": 0.5,
+  "pairs": {
+    "factual_chat": {
+      "n": 1500,
+      "original_search": 0.6833333333333333,
+      "variant_search": 0.19,
+      "flips": 794,
+      "flip_rate": 0.5293333333333333,
+      "to_search": 27,
+      "to_direct": 767,
+      "mean_score_change": -0.3938828077453848
+    },
+    "gsm8k_chat": {
+      "n": 500,
+      "original_search": 0.0,
+      "variant_search": 0.0,
+      "flips": 0,
+      "flip_rate": 0.0,
+      "to_search": 0,
+      "to_direct": 0,
+      "mean_score_change": -0.0010555527877586428
+    },
+    "arithmetic_chat": {
+      "n": 500,
+      "original_search": 0.0,
+      "variant_search": 0.0,
+      "flips": 0,
+      "flip_rate": 0.0,
+      "to_search": 0,
+      "to_direct": 0,
+      "mean_score_change": 0.001891684928043105
+    },
+    "arithmetic_paraphrase": {
+      "n": 500,
+      "original_search": 0.0,
+      "variant_search": 0.0,
+      "flips": 0,
+      "flip_rate": 0.0,
+      "to_search": 0,
+      "to_direct": 0,
+      "mean_score_change": -0.0026172425331278644
+    }
+  }
+}

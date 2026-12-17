@@ -1,0 +1,13 @@
+Tue Dec 15 18:01:23 UTC 2026 starting hidden on ql-bradic-20261215-175457-24406-hidden-0-0
+GPU NVIDIA A100-SXM4-40GB torch 2.8.0a0+5228986c39.nv25.05 transformers 4.56.0 numpy 1.26.4 matplotlib 3.9.4
+The tokenizer class you load from this checkpoint is not the same type as the class this function is called from. It may result in unexpected tokenization. 
+The tokenizer class you load from this checkpoint is 'GPT2Tokenizer'. 
+The class this function is called from is 'PreTrainedTokenizerFast'.
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  2.51it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  4.96it/s]
+train (16000, 2048)
+val (2000, 2048)
+test (2000, 2048)
+Selected mlp | {'train': 16000, 'val': 2000, 'test': 2000} | /home/bradic/querylm-runs/20261215-175457-24406/outputs/hidden/results/results.json
+SUCCESS hidden
+Tue Dec 15 18:03:34 UTC 2026 hidden exit=0
