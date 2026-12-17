@@ -1,0 +1,5 @@
+setting,quota,a,b,n,wins,losses,accuracy_diff,lo,hi,p_exact,search_diff,search_lo,search_hi,utility_diff,utility_lo,utility_hi,model_accuracy,hidden_accuracy
+fixed_source_model,0.25,hidden_mlp,model,2000,54,38,0.008,-0.001,0.0175,0.11737015883134423,0.0,0.0,0.0,0.008,-0.001,0.0175,0.1695,0.1775
+fixed_source_hidden_mlp,0.25,hidden_mlp,model,2000,53,38,0.0075,-0.0015,0.017,0.14179337454474722,0.0,0.0,0.0,0.0075,-0.0015,0.017,0.182,0.1895
+fixed_source_model,0.5,hidden_mlp,model,2000,32,28,0.002,-0.0055,0.0095,0.6988834276200057,0.0,0.0,0.0,0.002000000000000001,-0.0055,0.0095,0.212,0.214
+fixed_source_hidden_mlp,0.5,hidden_mlp,model,2000,36,30,0.003,-0.005,0.011,0.5385827752459464,0.0,0.0,0.0,0.003,-0.005,0.011,0.212,0.215

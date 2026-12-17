@@ -1,0 +1,4 @@
+# CPU study. Install the CPU wheel of PyTorch first on WSL.
+torch>=2.6
+numpy==1.26.4
+matplotlib==3.9.4
