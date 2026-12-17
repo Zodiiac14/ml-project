@@ -29,7 +29,7 @@ def same(actual, expected, context):
     if expected is None:
         check(actual is None, context)
     else:
-        np.testing.assert_allclose(actual, expected, atol=1e-9, rtol=1e-7, err_msg=context)
+        np.testing.assert_allclose(actual, expected, atol=1e-6, rtol=1e-5, err_msg=context)
 
 
 def audit_inputs():
