@@ -28,9 +28,9 @@ questions (job w takes every N-th batch) and the last one to finish combines the
 param(
     [ValidateSet("selfcheck", "pilot", "full", "merge", "lora", "lora-check", "form-test")]
     [string]$Mode = "pilot",
-    [string]$Gaspar = "zivic",          # your EPFL (GASPAR) username
-    [string]$Uid = "330602",           # your numeric UID: ssh <gaspar>@jumphost.rcp.epfl.ch id
-    [string]$Gid = "30215",           # your numeric GID: same command
+    [string]$Gaspar = "",          # your EPFL (GASPAR) username
+    [string]$Uid = "",           # your numeric UID: ssh <gaspar>@jumphost.rcp.epfl.ch id
+    [string]$Gid = "",           # your numeric GID: same command
     [string]$Email = "",           # contact put in the Wikipedia User-Agent
     [string]$ProjectDir = "querylm",                   # folder in your RCP home with the scripts
     [string]$Image = "nvcr.io/nvidia/pytorch:25.05-py3",
